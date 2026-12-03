@@ -47,7 +47,7 @@ for arg in "$@"; do
 done
 [ "$EUID" -ne 0 ] || die "run as your user, not root (the libvirt group is enough)"
 command -v virt-install >/dev/null || die "virt-install missing: run apply-system.sh (virt group)"
-id -nG | grep -qw libvirt || die "not in the libvirt group yet; log out and in"
+grep -qw libvirt < <(id -nG) || die "not in the libvirt group yet; log out and in"
 if [ "$PREPARE" -eq 0 ]; then
     [ -n "$iso" ] || { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
     [ -r "$iso" ] || die "cannot read $iso"

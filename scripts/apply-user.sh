@@ -255,7 +255,7 @@ else
 fi
 if command -v nvim >/dev/null; then
     # plugins exactly as lazy-lock.json pins them, now instead of on the first start
-    if ! nvim --version | head -n 1 | grep -qE 'v(0\.(1[2-9]|[2-9][0-9])|[1-9])'; then
+    if ! grep -qE 'v(0\.(1[2-9]|[2-9][0-9])|[1-9])' < <(nvim --version | head -n 1); then
         warn "26zl/nvim needs Neovim 0.12; apt ships 0.11 — brew provides it (packages/brew.txt)"
     elif [ "$DRY" -eq 1 ]; then
         echo "  [dry] nvim --headless '+Lazy! restore' +qa"

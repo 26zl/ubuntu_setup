@@ -46,6 +46,9 @@ releases, and `main` is what a fresh install runs.
   `--no-snapshot`. `update.sh` and `setup-github.sh` refuse options instead of
   ignoring them, so `--dry-run` no longer starts a real upgrade or GitHub login.
 - The system half's dry run no longer creates root's `~/.gnupg`.
+- The Neovim version check in the user half and the libvirt group check in
+  `new-windows-vm.sh` no longer fail when `grep -q` exits before the command
+  feeding it; under `pipefail` that SIGPIPE turned a match into a failure.
 - `apply-system.sh` adds `discard` to every crypttab entry that lacks it,
   `update.sh` keeps going when the vscode_config pull fails, `verify.sh` no
   longer reports "no pending updates" when fwupdmgr is missing, and the fish
