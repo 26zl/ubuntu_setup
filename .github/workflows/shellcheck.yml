@@ -9,9 +9,10 @@ on:
 permissions:
   contents: read
 
+# only pull request runs share a group, so only a superseded pull request run is cancelled
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   shellcheck:
