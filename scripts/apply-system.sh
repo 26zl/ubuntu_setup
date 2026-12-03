@@ -76,6 +76,13 @@ deploy() {
 unit_exists() { systemctl list-unit-files "$1" --no-legend 2>/dev/null | grep . >/dev/null; }
 # installed NAME — true when the package is installed (not just left over)
 installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep 'install ok installed' >/dev/null; }
+# internal_disk NAME — false for a removable, hotplug or USB disk, so a BitLocker
+# To Go stick plugged in during setup is never taken for the Windows disk
+internal_disk() {
+    local removable hotplug tran
+    read -r removable hotplug tran < <(lsblk -dnro RM,HOTPLUG,TRAN "/dev/$1" 2>/dev/null) || return 1
+    [ "$removable" = 0 ] && [ "$hotplug" = 0 ] && [ "$tran" != usb ]
+}
 
 section "Preflight"
 info "user: $TARGET_USER  groups: $GROUPS_WANTED  dry-run: $DRY"
@@ -381,12 +388,15 @@ else
 fi
 
 section "Windows disk"
-# The disk that carries the BitLocker volume is hidden from udisks: no entry in
+# The internal disk carrying the BitLocker volume is hidden from udisks: no entry in
 # Files or Disks, no auto-mount, no unlock prompt (root can still mount it by
 # hand). Matched by GPT UUID, which every partition inherits, so nvme0/nvme1
 # renumbering between boots does not matter. Ubuntu already hides the EFI and
 # recovery partitions by type; this covers the whole disk.
-windisk=$(lsblk -rno PKNAME,FSTYPE 2>/dev/null | awk '$2 == "BitLocker" {print $1; exit}')
+windisk=
+for disk in $(lsblk -rno PKNAME,FSTYPE 2>/dev/null | awk '$2 == "BitLocker" {print $1}'); do
+    if internal_disk "$disk"; then windisk=$disk; break; fi
+done
 if [ -n "$windisk" ]; then
     ptuuid=$(lsblk -dno PTUUID "/dev/$windisk")
     tmp=$(mktemp)
@@ -419,7 +429,7 @@ if [ -n "$windisk" ]; then
         ok "grub-efi-amd64: update_nvram=false (GRUB upgrades leave the UEFI boot order alone)"
     fi
 else
-    info "no BitLocker volume on this machine; nothing to hide"
+    info "no BitLocker volume on an internal disk; nothing to hide"
 fi
 
 section "Locale and terminal"

@@ -53,6 +53,12 @@ releases, and `main` is what a fresh install runs.
   `update.sh` keeps going when the vscode_config pull fails, `verify.sh` no
   longer reports "no pending updates" when fwupdmgr is missing, and the fish
   config passes pattern and string to `string match` in the right order.
+- The Windows-disk and dual-boot steps look for the BitLocker volume on
+  internal disks only. With a BitLocker To Go stick plugged in during setup,
+  the stick was hidden, the RTC set to local time, and os-prober and GRUB's
+  NVRAM updates turned off as if Windows were installed; on a dual-boot machine
+  the stick could be hidden instead of the Windows disk. `verify-setup` skips
+  such a stick too.
 
 ### Security
 

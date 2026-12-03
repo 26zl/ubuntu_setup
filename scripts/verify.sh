@@ -21,6 +21,13 @@ audio_power_save() { # legacy HDA driver: power_save=1; SOF (sof-audio-pci-*): r
     for d in /sys/bus/pci/drivers/sof-audio-pci-*/0000:*; do [ "$(cat "$d/power/control" 2>/dev/null)" = auto ] && return 0; done
     return 1
 }
+# internal_disk NAME — false for a removable, hotplug or USB disk, so a BitLocker
+# To Go stick is never taken for the Windows disk (same test as apply-system.sh)
+internal_disk() {
+    local removable hotplug tran
+    read -r removable hotplug tran < <(lsblk -dnro RM,HOTPLUG,TRAN "/dev/$1" 2>/dev/null) || return 1
+    [ "$removable" = 0 ] && [ "$hotplug" = 0 ] && [ "$tran" != usb ]
+}
 [ -x /home/linuxbrew/.linuxbrew/bin/brew ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -36,7 +43,10 @@ check "GRUB drop-in installed"     "[ -f /etc/default/grub.d/99-hardening.cfg ]"
 check "TRIM passes through LUKS (after reboot)" "g=\$(lsblk -Dno DISC-GRAN \$(findmnt -no SOURCE /) 2>/dev/null | head -1 | tr -d ' '); [ -n \"\$g\" ] && [ \"\$g\" != 0B ]"
 
 section "Windows disk"
-winpart=$(lsblk -rno NAME,FSTYPE 2>/dev/null | awk '$2 == "BitLocker" {print $1; exit}')
+winpart=
+while read -r part disk; do
+    if internal_disk "$disk"; then winpart=$part; break; fi
+done < <(lsblk -rno NAME,PKNAME,FSTYPE 2>/dev/null | awk '$3 == "BitLocker" {print $1, $2}')
 if [ -n "$winpart" ]; then
     check "BitLocker disk hidden from udisks (Files/Disks)" "udevadm info -q property /dev/$winpart | grep -q '^UDISKS_IGNORE=1'"
     check "RTC kept in local time for Windows" "[ \"\$(timedatectl show -p LocalRTC --value)\" = yes ]"

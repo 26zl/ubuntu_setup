@@ -50,8 +50,8 @@ Gitleaks over the history.
 install or VM, never a machine you cannot reinstall; `apply-system.sh` takes a
 Timeshift snapshot before changing anything unless `--no-snapshot` is given.
 Re-run the half you changed, then `verify-setup` must pass. Dual-boot steps
-only trigger when a BitLocker volume is present, so test them on such a
-machine or leave them out of your claims.
+only trigger when an internal disk carries a BitLocker volume, so test them on
+such a machine or leave them out of your claims.
 
 ## Commits and pull requests
 

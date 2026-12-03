@@ -186,7 +186,10 @@ Norwegian while `LANG` stays `en_US.UTF-8`. Keyboard layout stays `no`.
 that carries the BitLocker volume gets `UDISKS_IGNORE=1`, matched by the GPT
 UUID (stable across nvme0/nvme1 renumbering). Files and Disks no longer list
 it, nothing auto-mounts and no unlock prompt appears; root can still mount it
-by hand. The dock shows no drive icons either (`show-mounts false`).
+by hand. The dock shows no drive icons either (`show-mounts false`). Only an
+internal disk counts: one that lsblk reports as removable, hotplug or USB is
+skipped, so a BitLocker To Go stick plugged in during setup is neither hidden
+nor taken for Windows.
 
 **Dual boot** — three more steps run only when that BitLocker volume is found.
 The hardware clock is kept in local time (`timedatectl set-local-rtc 1`):

@@ -80,7 +80,7 @@ the git identity from the gh account (`setup-github.sh`).
 ## Adapt it to your machine
 
 Detected, not assumed: the Intel VA-API/OpenCL packages only with an Intel GPU,
-the Windows-disk rule only when a BitLocker volume exists, the libvirt/kvm/
+the Windows-disk rule only for an internal BitLocker disk, the libvirt/kvm/
 wireshark groups only when they exist, favourites only for installed apps, the
 battery limit only where the hardware has one, Ptyxis' profile id read at run
 time. Nothing names a user, hostname or disk.
@@ -96,7 +96,7 @@ Opinionated — what to change, and where:
 | Tools: `packages/apt.txt` groups, `packages/brew.txt`, `packages/flatpak.txt` | pick groups at run time (`--groups base,desktop,dev`) instead of editing. The vendor repos are added whatever groups you pick |
 | `verify-setup` expects all of the above (the nvim remote, Discord, Nordzy, the btop theme, `nb_NO`) | `scripts/verify.sh`: adjust the checks for what you changed, or they report `!` |
 | Hardening values (`system/99-hardening.conf`, `99-hardening.cfg`, `99-disable-modules.conf`) | `kptr_restrict=2` and `unprivileged_bpf_disabled=1` stop `perf` and `bpftrace` for non-root; loosen them if you need those |
-| Dual-boot steps (local-time RTC, no os-prober, UEFI boot order untouched) | run only when a BitLocker volume is found: `scripts/apply-system.sh` "Windows disk" |
+| Dual-boot steps (local-time RTC, no os-prober, UEFI boot order untouched) | run only when a BitLocker volume is found on an internal disk (a BitLocker To Go stick does not count): `scripts/apply-system.sh` "Windows disk" |
 | Firewall: VMs and the tailnet reach no host service | `sudo ufw allow in on virbr0 to any port 3000` or `... on tailscale0 ...` per service; the rules are in `scripts/apply-system.sh` "Firewall" |
 
 Things that cost a feature on other hardware or networks: ModemManager is
