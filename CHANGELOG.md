@@ -59,6 +59,8 @@ releases, and `main` is what a fresh install runs.
   NVRAM updates turned off as if Windows were installed; on a dual-boot machine
   the stick could be hidden instead of the Windows disk. `verify-setup` skips
   such a stick too.
+- `kali --help` and `kali -h` print the usage and exit 0 before anything else;
+  `--help` created `~/pentest` and exited 2.
 
 ### Security
 
