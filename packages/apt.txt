@@ -50,7 +50,7 @@ bind9-dnsutils
 traceroute
 mtr-tiny
 netcat-openbsd
-# editor (EDITOR=nvim in the shell configs; the 26zl/nvim config expects 0.11.3+)
+# editor (EDITOR=nvim in the shell configs); apt has 0.11, the 26zl/nvim config needs brew's 0.12
 neovim
 # Claude Code sandbox prerequisites
 bubblewrap

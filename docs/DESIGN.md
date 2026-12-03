@@ -5,7 +5,7 @@ do; this file keeps the reasoning, the trade-offs and the sources.
 
 Sibling repos, same conventions: [nixos-config](https://github.com/26zl/nixos-config)
 (ThinkPad T14, the hardening values come from there),
-[fedora-44-kde-setup](https://github.com/26zl/fedora-44-kde-setup),
+[fedora-kde-setup](https://github.com/26zl/fedora-kde-setup),
 [nvim](https://github.com/26zl/nvim), [vscode_config](https://github.com/26zl/vscode_config).
 
 ## Baseline snapshot (Timeshift)
@@ -232,7 +232,7 @@ rather than replaced:
   The threshold lives in the embedded controller, so it applies to Windows too.
 - **Caffeine** (GNOME extension, GPL-2.0) keeps the machine awake from Quick
   Settings, indefinitely or on a timer, the PowerToys Awake of GNOME. Pinned
-  extensions.gnome.org build of v60 with a SHA-256 check, installed per user by
+  extensions.gnome.org build of v61 with a SHA-256 check, installed per user by
   `apply-user.sh` and added to `enabled-extensions` by `apply-gnome.sh`; it
   loads at the next login. Closing the lid still suspends; for that,
   `systemd-inhibit --what=handle-lid-switch:idle:sleep <command>`.
@@ -310,8 +310,8 @@ certified but older crypto stack and kernel. Neither is meant for a laptop.
 signatures shipped at install time would silently go stale (the timer runs
 daily with `Persistent=true`, a missed run is caught up at the next boot). The
 catch-up often fires right after a resume, before Wi-Fi is back, and fails;
-`system/clamav-freshclam-retry.conf` retries every 10 min, at most four times,
-instead of waiting a day. `verify-setup` checks that the signatures are less
+`system/clamav-freshclam-retry.conf` retries it every 10 min, up to four runs in
+all, instead of waiting a day. `verify-setup` checks that the signatures are less
 than three days old. No
 `clamd`: on-access scanning costs throughput on every file read. Scan on demand:
 
@@ -524,7 +524,7 @@ the `performance` profile with suspend off, masking CUPS (franckferman).
 | Source | Used for |
 | --- | --- |
 | [26zl/nixos-config](https://github.com/26zl/nixos-config) `hardening.nix` | sysctl, kernel parameters, module blacklist, MAC privacy, resolved |
-| [26zl/fedora-44-kde-setup](https://github.com/26zl/fedora-44-kde-setup) | repo layout, `apply-system.sh` pattern, resolved config, Firefox policies, journald limits |
+| [26zl/fedora-kde-setup](https://github.com/26zl/fedora-kde-setup) | repo layout, `apply-system.sh` pattern, resolved config, Firefox policies, journald limits |
 | [Madaidan's Linux hardening guide](https://madaidans-insecurities.github.io/guides/linux-hardening.html) | the sysctl and boot parameter rationale |
 | [Ubuntu snap prompting](https://ubuntu.com/core/docs/apparmor-prompting) / Security Center | snap app permissions |
 | [Claude Code sandboxing](https://code.claude.com/docs/en/sandboxing) | `configs/claude/settings.sandbox.json` |

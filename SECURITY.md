@@ -35,8 +35,10 @@ normal [issue](https://github.com/26zl/ubuntu_setup/issues).
 
 Include the Ubuntu release, the commit you ran, the command and flags, and how
 to verify the problem, for example a `sysctl`, `ufw status verbose` or
-`resolvectl status` excerpt. Leave hostnames, addresses and account names out;
-`sysinfo` prints none, and neither should a report.
+`resolvectl status` excerpt. Leave hostnames, addresses and account names out.
+`sysinfo` prints no IP addresses, but it does show the hostname, the Wi-Fi
+connection names and the Tailscale machine and login, so trim those from its
+output before quoting it.
 
 ## Supported versions
 
