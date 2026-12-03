@@ -7,10 +7,12 @@ in your own fork (the README's "Adapt it to your machine" lists where to cut).
 
 ## Conventions every change keeps
 
-- Every script is idempotent and has `--dry-run`, which prints the plan and
-  changes nothing. `apply-system.sh` runs as root and deploys `system/` files
-  through `deploy()`; `apply-user.sh` never uses sudo and symlinks `configs/`
-  files, keeping a real file in the way as `*.bak-<stamp>`.
+- The setup scripts (`ubuntu-setup.sh`, `apply-*.sh`) are idempotent and have
+  `--dry-run`, which prints the plan and changes nothing; a script without a
+  dry run refuses options it does not know. `apply-system.sh` runs as root and
+  deploys `system/` files through `deploy()`; `apply-user.sh` never uses sudo
+  and symlinks `configs/` files, keeping a real file in the way as
+  `*.bak-<stamp>`.
 - Every direct download is pinned by SHA-256, repository keys by SHA-256 or
   fingerprint; git clones and the Kali image follow upstream, and the README
   says so.

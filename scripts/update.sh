@@ -3,6 +3,12 @@
 # runtimes, rustup, the nvim and vscode_config repos, firmware metadata.
 # Run as your normal user; sudo is called where needed.
 set -euo pipefail
+if [ "$#" -gt 0 ]; then
+    case "$1" in
+        -h|--help) sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "unknown option: $1 (update.sh takes no options and has no dry run)" >&2; exit 2 ;;
+    esac
+fi
 
 TEAL='\033[38;2;136;192;208m'
 RESET='\033[0m'
