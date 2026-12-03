@@ -140,9 +140,14 @@ deploy system/tailscale.sources /etc/apt/sources.list.d/tailscale.sources && sou
 # fingerprint instead of file hash; skipped when a Chrome repo already exists
 # (the package manages its own file from then on)
 fetch_key_fpr() { # url fingerprint dest
-    local tmp; tmp=$(mktemp)
+    local tmp gnupg primaries; tmp=$(mktemp); gnupg=$(mktemp -d)
     curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$1" -o "$tmp"
-    if gpg --show-keys --with-colons --with-fingerprint "$tmp" 2>/dev/null | awk -F: '/^fpr/ {print $10}' | grep -x "$2" >/dev/null; then
+    # apt trusts every key in a Signed-By file, so the pinned key must be the only
+    # primary key; a throwaway GNUPGHOME keeps gpg from creating root's ~/.gnupg
+    primaries=$(gpg --homedir "$gnupg" --show-keys --with-colons --with-fingerprint "$tmp" 2>/dev/null |
+        awk -F: '$1 == "pub" {want = 1} $1 == "fpr" && want {print $10; want = 0}') || true
+    rm -rf "$gnupg"
+    if [ "$primaries" = "$2" ]; then
         run install -D -m 0644 "$tmp" "$3"; rm -f "$tmp"
     else
         rm -f "$tmp"; echo "fingerprint mismatch: $1" >&2; exit 1

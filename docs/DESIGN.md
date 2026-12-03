@@ -26,8 +26,10 @@ deb822 `.sources` files with `Signed-By` keyrings. Three keys are downloaded
 once and pinned by SHA-256 in `apply-system.sh`, cross-checked against the
 vendors' published fingerprints (Microsoft `BC52…29CF`, Mullvad `A119…8DDF`,
 Tailscale `2596…5868`). Google's key file rotates subkeys, so it is verified by
-its primary fingerprint (`EB4C…4796`) instead, and the repo file is only written
-when no Chrome repo exists yet (the package manages its own afterwards).
+its primary fingerprint (`EB4C…4796`) instead and refused when it carries any
+other primary key, since apt trusts every key in a `Signed-By` file; the repo
+file is only written when no Chrome repo exists yet (the package manages its
+own afterwards).
 Mullvad's `stable` suite is release-independent (there is no `resolute` suite);
 Tailscale has one.
 
