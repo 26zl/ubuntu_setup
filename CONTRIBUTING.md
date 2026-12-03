@@ -26,8 +26,8 @@ in your own fork (the README's "Adapt it to your machine" lists where to cut).
 
 ## Checks
 
-CI runs three workflows on every branch and pull request; run the same
-locally before opening a pull request:
+CI runs three workflows on pushes to `main` and on every pull request; run the
+same locally before opening a pull request:
 
 ```bash
 shellcheck --severity=warning scripts/*.sh configs/bin/kali configs/bash/bashrc
