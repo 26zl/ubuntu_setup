@@ -42,9 +42,9 @@ releases, and `main` is what a fresh install runs.
   runs in all, when it runs before the network is up; `verify-setup` checks
   that the signatures are less than three days old.
 - `ubuntu-setup.sh --help` prints its usage and stops; it ran the user half for
-  real after `apply-system.sh` had printed its help. `update.sh` and
-  `setup-github.sh` refuse options instead of ignoring them, so `--dry-run` no
-  longer starts a real upgrade or GitHub login.
+  real after `apply-system.sh` had printed its help. Both help texts list
+  `--no-snapshot`. `update.sh` and `setup-github.sh` refuse options instead of
+  ignoring them, so `--dry-run` no longer starts a real upgrade or GitHub login.
 - The system half's dry run no longer creates root's `~/.gnupg`.
 - `apply-system.sh` adds `discard` to every crypttab entry that lacks it,
   `update.sh` keeps going when the vscode_config pull fails, `verify.sh` no

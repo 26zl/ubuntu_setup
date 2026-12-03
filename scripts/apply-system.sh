@@ -7,6 +7,7 @@
 #   sudo bash scripts/apply-system.sh                 # default groups
 #   sudo bash scripts/apply-system.sh --groups all    # + docker
 #   sudo bash scripts/apply-system.sh --dry-run       # print the plan, change nothing
+#   sudo bash scripts/apply-system.sh --no-snapshot   # skip the Timeshift baseline snapshot
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -26,7 +27,7 @@ while [ "$#" -gt 0 ]; do
         --groups) shift; GROUPS_WANTED="${1:-}"; [ -n "$GROUPS_WANTED" ] || { echo "--groups needs a list, e.g. base,dev or all" >&2; exit 2; } ;;
         --dry-run) DRY=1 ;;
         --no-snapshot) SNAPSHOT=0 ;;
-        -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
     shift

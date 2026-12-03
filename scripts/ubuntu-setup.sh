@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ubuntu 26.04 GNOME. Whole setup in one go: the system half under sudo, then
 # the user half. Run as regular user — sudo is called where needed:
-#   bash scripts/ubuntu-setup.sh [--groups all] [--dry-run]
+#   bash scripts/ubuntu-setup.sh [--groups all] [--dry-run] [--no-snapshot]
 set -euo pipefail
 # answered here: apply-system.sh exits 0 after its help, and the user half would then run for real
 for arg in "$@"; do
