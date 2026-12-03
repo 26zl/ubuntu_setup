@@ -29,8 +29,9 @@ jobs:
 
       - name: Check no private IPs hardcoded in configs
         run: |
-          if grep -rE '(192\.168\.[0-9]+\.[0-9]+|10\.[0-9]+\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+)' \
-            --include="*.conf" --include="*.toml" --include="*.sh" --include="*.fish" --include="*.json" . ; then
+          # all files but the Markdown docs, so configs/ssh/config, *.cfg and *.sources are covered too
+          if grep -rnE '(192\.168\.[0-9]+\.[0-9]+|10\.[0-9]+\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+)' \
+            --exclude-dir=.git --exclude="*.md" . ; then
             echo "Hardcoded private IP found — remove before committing"
             exit 1
           fi
