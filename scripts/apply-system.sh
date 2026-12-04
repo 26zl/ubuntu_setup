@@ -7,6 +7,7 @@
 #   sudo bash scripts/apply-system.sh                 # default groups
 #   sudo bash scripts/apply-system.sh --groups all    # + docker
 #   sudo bash scripts/apply-system.sh --dry-run       # print the plan, change nothing
+#   sudo bash scripts/apply-system.sh --no-snapshot   # skip the Timeshift baseline snapshot
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -26,7 +27,7 @@ while [ "$#" -gt 0 ]; do
         --groups) shift; GROUPS_WANTED="${1:-}"; [ -n "$GROUPS_WANTED" ] || { echo "--groups needs a list, e.g. base,dev or all" >&2; exit 2; } ;;
         --dry-run) DRY=1 ;;
         --no-snapshot) SNAPSHOT=0 ;;
-        -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
     shift
@@ -75,6 +76,13 @@ deploy() {
 unit_exists() { systemctl list-unit-files "$1" --no-legend 2>/dev/null | grep . >/dev/null; }
 # installed NAME — true when the package is installed (not just left over)
 installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep 'install ok installed' >/dev/null; }
+# internal_disk NAME — false for a removable, hotplug or USB disk, so a BitLocker
+# To Go stick plugged in during setup is never taken for the Windows disk
+internal_disk() {
+    local removable hotplug tran
+    read -r removable hotplug tran < <(lsblk -dnro RM,HOTPLUG,TRAN "/dev/$1" 2>/dev/null) || return 1
+    [ "$removable" = 0 ] && [ "$hotplug" = 0 ] && [ "$tran" != usb ]
+}
 
 section "Preflight"
 info "user: $TARGET_USER  groups: $GROUPS_WANTED  dry-run: $DRY"
@@ -140,9 +148,14 @@ deploy system/tailscale.sources /etc/apt/sources.list.d/tailscale.sources && sou
 # fingerprint instead of file hash; skipped when a Chrome repo already exists
 # (the package manages its own file from then on)
 fetch_key_fpr() { # url fingerprint dest
-    local tmp; tmp=$(mktemp)
+    local tmp gnupg primaries; tmp=$(mktemp); gnupg=$(mktemp -d)
     curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$1" -o "$tmp"
-    if gpg --show-keys --with-colons --with-fingerprint "$tmp" 2>/dev/null | awk -F: '/^fpr/ {print $10}' | grep -x "$2" >/dev/null; then
+    # apt trusts every key in a Signed-By file, so the pinned key must be the only
+    # primary key; a throwaway GNUPGHOME keeps gpg from creating root's ~/.gnupg
+    primaries=$(gpg --homedir "$gnupg" --show-keys --with-colons --with-fingerprint "$tmp" 2>/dev/null |
+        awk -F: '$1 == "pub" {want = 1} $1 == "fpr" && want {print $10; want = 0}') || true
+    rm -rf "$gnupg"
+    if [ "$primaries" = "$2" ]; then
         run install -D -m 0644 "$tmp" "$3"; rm -f "$tmp"
     else
         rm -f "$tmp"; echo "fingerprint mismatch: $1" >&2; exit 1
@@ -375,12 +388,15 @@ else
 fi
 
 section "Windows disk"
-# The disk that carries the BitLocker volume is hidden from udisks: no entry in
+# The internal disk carrying the BitLocker volume is hidden from udisks: no entry in
 # Files or Disks, no auto-mount, no unlock prompt (root can still mount it by
 # hand). Matched by GPT UUID, which every partition inherits, so nvme0/nvme1
 # renumbering between boots does not matter. Ubuntu already hides the EFI and
 # recovery partitions by type; this covers the whole disk.
-windisk=$(lsblk -rno PKNAME,FSTYPE 2>/dev/null | awk '$2 == "BitLocker" {print $1; exit}')
+windisk=
+for disk in $(lsblk -rno PKNAME,FSTYPE 2>/dev/null | awk '$2 == "BitLocker" {print $1}'); do
+    if internal_disk "$disk"; then windisk=$disk; break; fi
+done
 if [ -n "$windisk" ]; then
     ptuuid=$(lsblk -dno PTUUID "/dev/$windisk")
     tmp=$(mktemp)
@@ -413,7 +429,7 @@ if [ -n "$windisk" ]; then
         ok "grub-efi-amd64: update_nvram=false (GRUB upgrades leave the UEFI boot order alone)"
     fi
 else
-    info "no BitLocker volume on this machine; nothing to hide"
+    info "no BitLocker volume on an internal disk; nothing to hide"
 fi
 
 section "Locale and terminal"

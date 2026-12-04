@@ -2,12 +2,17 @@ name: ShellCheck
 
 on:
   push:
-    branches: ["**"]
+    branches: ["main"]  # other branches are checked by their pull request, so no commit runs twice
   pull_request:
     branches: ["**"]
 
 permissions:
   contents: read
+
+# only pull request runs share a group, so only a superseded pull request run is cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   shellcheck:

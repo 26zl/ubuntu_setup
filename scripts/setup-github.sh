@@ -2,6 +2,12 @@
 # GitHub CLI + git authentication. Run as your normal user (NO sudo):
 #   bash scripts/setup-github.sh
 set -euo pipefail
+if [ "$#" -gt 0 ]; then
+    case "$1" in
+        -h|--help) sed -n '2,3p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "unknown option: $1 (setup-github.sh takes no options and has no dry run)" >&2; exit 2 ;;
+    esac
+fi
 
 # gh stores credentials per user and opens the user's browser — sudo breaks both
 if [ "$EUID" -eq 0 ]; then

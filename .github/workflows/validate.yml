@@ -2,7 +2,7 @@ name: Validate Configs
 
 on:
   push:
-    branches: ["**"]
+    branches: ["main"]  # other branches are checked by their pull request, so no commit runs twice
   pull_request:
     branches: ["**"]
   schedule:
@@ -10,6 +10,11 @@ on:
 
 permissions:
   contents: read
+
+# only pull request runs share a group, so only a superseded pull request run is cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -25,8 +30,9 @@ jobs:
 
       - name: Check no private IPs hardcoded in configs
         run: |
-          if grep -rE '(192\.168\.[0-9]+\.[0-9]+|10\.[0-9]+\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+)' \
-            --include="*.conf" --include="*.toml" --include="*.sh" --include="*.fish" --include="*.json" . ; then
+          # all files but the Markdown docs, so configs/ssh/config, *.cfg and *.sources are covered too
+          if grep -rnE '(192\.168\.[0-9]+\.[0-9]+|10\.[0-9]+\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+)' \
+            --exclude-dir=.git --exclude="*.md" . ; then
             echo "Hardcoded private IP found — remove before committing"
             exit 1
           fi

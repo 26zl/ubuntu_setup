@@ -7,10 +7,12 @@ in your own fork (the README's "Adapt it to your machine" lists where to cut).
 
 ## Conventions every change keeps
 
-- Every script is idempotent and has `--dry-run`, which prints the plan and
-  changes nothing. `apply-system.sh` runs as root and deploys `system/` files
-  through `deploy()`; `apply-user.sh` never uses sudo and symlinks `configs/`
-  files, keeping a real file in the way as `*.bak-<stamp>`.
+- The setup scripts (`ubuntu-setup.sh`, `apply-*.sh`) are idempotent and have
+  `--dry-run`, which prints the plan and changes nothing; a script without a
+  dry run refuses options it does not know. `apply-system.sh` runs as root and
+  deploys `system/` files through `deploy()`; `apply-user.sh` never uses sudo
+  and symlinks `configs/` files, keeping a real file in the way as
+  `*.bak-<stamp>`.
 - Every direct download is pinned by SHA-256, repository keys by SHA-256 or
   fingerprint; git clones and the Kali image follow upstream, and the README
   says so.
@@ -24,8 +26,8 @@ in your own fork (the README's "Adapt it to your machine" lists where to cut).
 
 ## Checks
 
-CI runs three workflows on every branch and pull request; run the same
-locally before opening a pull request:
+CI runs three workflows on pushes to `main` and on every pull request; run the
+same locally before opening a pull request:
 
 ```bash
 shellcheck --severity=warning scripts/*.sh configs/bin/kali configs/bash/bashrc
@@ -48,8 +50,8 @@ Gitleaks over the history.
 install or VM, never a machine you cannot reinstall; `apply-system.sh` takes a
 Timeshift snapshot before changing anything unless `--no-snapshot` is given.
 Re-run the half you changed, then `verify-setup` must pass. Dual-boot steps
-only trigger when a BitLocker volume is present, so test them on such a
-machine or leave them out of your claims.
+only trigger when an internal disk carries a BitLocker volume, so test them on
+such a machine or leave them out of your claims.
 
 ## Commits and pull requests
 
