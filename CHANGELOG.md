@@ -38,6 +38,8 @@ releases, and `main` is what a fresh install runs.
 
 ### Fixed
 
+- `setup-github.sh`, which `apply-user.sh` runs on every re-run, no longer
+  overwrites a git name or email that is already set with the GitHub login.
 - The daily ClamAV signature update is retried every ten minutes, up to four
   runs in all, when it runs before the network is up; `verify-setup` checks
   that the signatures are less than three days old.

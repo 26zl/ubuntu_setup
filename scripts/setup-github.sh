@@ -35,8 +35,9 @@ name="$(gh api user --jq .login)"
 id="$(gh api user --jq .id)"
 email="$(gh api user --jq '.email // empty')"
 [ -z "$email" ] && email="${id}+${login}@users.noreply.github.com"
-git config --global user.name "$name"
-git config --global user.email "$email"
+# a value set earlier, such as a real name or a work address, stays
+git config --global --get user.name >/dev/null || git config --global user.name "$name"
+git config --global --get user.email >/dev/null || git config --global user.email "$email"
 
 # shared defaults (delta, aliases, pull/push behaviour) live in ~/.config/git/config
 echo
