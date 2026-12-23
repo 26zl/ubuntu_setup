@@ -40,19 +40,22 @@ jobs:
 
       - name: Validate TOML and JSON files
         run: |
-          set -e
-          for f in $(find . -name "*.toml" -not -path "./.git/*") configs/containers/registries.conf; do
-            python3 -c "import tomllib; tomllib.load(open('$f','rb'))" && echo "$f: OK"
-          done
-          for f in $(find . -name "*.json" -not -path "./.git/*"); do
-            python3 -c "import json; json.load(open('$f'))" && echo "$f: OK"
-          done
+          # a failing check in an && list does not stop `set -e`, so each result is tested
+          bad=0
+          while IFS= read -r -d '' f; do
+            if python3 -c "import sys, tomllib; tomllib.load(open(sys.argv[1], 'rb'))" "$f"; then echo "$f: OK"; else echo "$f: invalid TOML"; bad=1; fi
+          done < <(find . -name "*.toml" -not -path "./.git/*" -print0; printf '%s\0' configs/containers/registries.conf)
+          while IFS= read -r -d '' f; do
+            if python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$f"; then echo "$f: OK"; else echo "$f: invalid JSON"; bad=1; fi
+          done < <(find . -name "*.json" -not -path "./.git/*" -print0)
+          exit $bad
 
       - name: Check bash syntax and dry-run the user half
         run: |
           set -e
           for f in scripts/*.sh configs/bin/kali; do
-            bash -n "$f" && echo "$f: syntax OK"
+            bash -n "$f" || { echo "$f: syntax error"; exit 1; }
+            echo "$f: syntax OK"
           done
           bash scripts/apply-user.sh --dry-run
 
@@ -72,11 +75,11 @@ jobs:
       - name: Check every configs/ file is linked by apply-user.sh
         run: |
           missing=0
-          for f in $(find configs -type f); do
+          while IFS= read -r -d '' f; do
             # linked by its repo path, or through its linked directory
             grep -qF "$f" scripts/apply-user.sh || grep -qF "$(dirname "$f")" scripts/apply-user.sh ||
               { echo "NOT LINKED by apply-user.sh: $f"; missing=1; }
-          done
+          done < <(find configs -type f -print0)
           exit $missing
 
   packages:
@@ -116,9 +119,10 @@ jobs:
       - name: Resolve every package
         run: |
           missing=0
-          for p in $(grep -vE '^\s*(#|\[|$)' packages/apt.txt); do
-            if apt-cache policy "$p" | grep -q 'Candidate: (none)' || ! apt-cache policy "$p" | grep -q Candidate; then
+          while read -r p; do
+            candidate=$(apt-cache policy "$p" | awk '/Candidate:/ {print $2}')
+            if [ -z "$candidate" ] || [ "$candidate" = "(none)" ]; then
               echo "not available: $p"; missing=1
             fi
-          done
+          done < <(grep -vE '^\s*(#|\[|$)' packages/apt.txt | awk '{print $1}')
           exit $missing

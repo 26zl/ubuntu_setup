@@ -40,6 +40,10 @@ releases, and `main` is what a fresh install runs.
 
 - `setup-github.sh`, which `apply-user.sh` runs on every re-run, no longer
   overwrites a git name or email that is already set with the GitHub login.
+- The TOML, JSON and shell syntax checks in `validate.yml` failed silently: a
+  failing check in an `&&` list does not stop `set -e`, so a broken file passed
+  unless it was the last one. Each result is tested now, and the loops read
+  `find` and `packages/apt.txt` line by line instead of word-splitting them.
 - The daily ClamAV signature update is retried every ten minutes, up to four
   runs in all, when it runs before the network is up; `verify-setup` checks
   that the signatures are less than three days old.
