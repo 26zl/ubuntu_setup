@@ -41,7 +41,7 @@ bash scripts/ubuntu-setup.sh              # asks for sudo once; --groups all add
 ```
 
 Log out and in (groups), reboot once (kernel parameters, TRIM),
-set the git identity from your GitHub account with `bash scripts/setup-github.sh`,
+set the git identity from your GitHub account with `bash scripts/setup-github.sh` (a name or email already set is kept),
 then run `verify-setup`. After editing anything, re-run the half it belongs to:
 `sudo bash scripts/apply-system.sh` or `bash scripts/apply-user.sh`.
 
